@@ -7,6 +7,7 @@ The generated HTML in public_html/ is what goes live on cnpesl.com.
 """
 from pathlib import Path
 from html import escape
+import json
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public_html"
@@ -55,6 +56,33 @@ SURVEYS = [
          text="Structural engineering review and complete structural integrity assessment to verify material capacity."),
 ]
 
+# Projects from CNP's weekly social media showcases (anonymised: no client name,
+# exact address or specific dates). Each one: structural system, challenge, solution.
+# imgs: (file, alt, width, height, kind) where kind "model" = shown whole on white.
+SHOWCASES = [
+    dict(name="Pedestrian bridge over a busy road", place="South-East Nigeria", year="2025 to 2026", sector="Infrastructure",
+         scope="Structural design of the steel bridge, towers and piled foundations",
+         structure="A steel box truss about 2 m wide and 2.4 m deep, with 350 mm SHS chords and 100 mm SHS diagonals, runs over four supports with a main span of about 26 m over the road. Two reinforced concrete towers carry the ramps and stairs, and a pier column stands on each side of the road. Circular steel hoops at 4.9 m centres carry the cladding. The bridge was analysed in Tekla Structural Designer, and the truss was checked again in Robot for a 4 kN/m\u00b2 crowd load.",
+         challenge="There was no room beside the road for a raft foundation, and service pipes ran through the foundation of one tower, where the column positions could not move. During construction, one more pile position was lost.",
+         solution="The towers went onto 600 mm bored piles. At the pipe-side tower the piles were placed where the ground was clear, on both sides of each column, with cantilever ground beams and a 750 mm deep transfer beam picking up the column. Those piles went to 25 m, and the beams, caps and piles were checked together in CSI SAFE with the piles modelled as springs. Where the further pile position was lost, two piles were added beside the column, at least 2.5 diameters apart, under a three-pile cap.",
+         imgs=[("pedestrian-bridge-model.jpg", "Structural model of the steel box truss pedestrian bridge, its two concrete towers and stairs", 992, 550, "model"),
+               ("pedestrian-bridge-3d.jpg", "3D view of the bridge truss and cladding hoops spanning the road", 1080, 540, "")]),
+    dict(name="Chapel roof: 60.7 m clear span", place="Port Harcourt, Rivers State", year="Roofed May 2025", sector="Institutional",
+         scope="Structural design of the steel roof and concrete frame, from concept to construction",
+         structure="A round hall 60.7 m across with no internal column. Twenty steel lattice rafters, each about 36 m long, rise from a reinforced concrete perimeter frame of 20 columns tied by ring beams up to the 11.55 m eaves, and lock into a 1.2 m diameter steel compression ring at the crown.",
+         challenge="The architect's conical roof had to span the whole hall on the perimeter frame alone, rising to a crown, with nothing inside the space to hold it up.",
+         solution="We modelled the building in Revit and analysed the roof as one STAAD.Pro space frame with 1,160 nodes and 2,320 members. During erection the crown ring sat on a temporary support. Once the rings and purlins had tied the rafters into one shell, the support came out and the roof carried itself.",
+         imgs=[("chapel-roof-completed.jpg", "Aerial view of the roofed chapel with its conical steel roof rising to the crown", 1070, 748, ""),
+               ("chapel-roof-steel-frame.jpg", "The steel lattice rafters meeting the compression ring at the crown during erection", 1400, 788, "")]),
+    dict(name="Lakeside residence on a raft", place="Lagos", year="", sector="Residential",
+         scope="Complete structural design, from raft to roof",
+         structure="A home of ground floor, first floor and loft under a roof with deep cantilevered edges, with wide terraces, two staircases and a lift. The frame is C35 concrete, with 150 mm suspended slabs on 230 mm wide beams, and roof edge beams up to 230 x 900 mm carrying 300 mm thick overhang slabs. Steel pergolas in UC and SHS sections are tied into the concrete frame.",
+         challenge="A three-level house with heavy roof overhangs had to sit on compacted fill beside the water, with a lift pit that stays dry.",
+         solution="One raft carries the whole house: a 200 mm slab stiffened by a grid of 250 x 1200 mm deep raft beams, about 20 m by 18.6 m on plan, with every column starting directly on the beam grid. The raft beams double as the lift pit walls, and a waterproof membrane runs unbroken under the pit base and beams. Both staircases were modelled in 3D before detailing.",
+         imgs=[("lakeside-residence-model.jpg", "Structural model of the lakeside residence showing the frame, terraces and roof overhangs", 880, 550, "model"),
+               ("lakeside-residence-raft.jpg", "3D model of the raft foundation with its grid of deep raft beams and column starters", 870, 328, "model")]),
+]
+
 HOME_PICKS = [0, 1, 2, 5, 7, 4]  # indices into DESIGN_PROJECTS shown on the home page
 
 # -------------------------------------------------------------------- team
@@ -74,6 +102,71 @@ CORE = [
     dict(name="Ruth Okeniyi", role="HSE and Site Safety Officer", text="Compliance with safety and environmental standards. B.Sc. Civil Engineering, First Class Honours (University of Lagos)."),
     dict(name="Daniel Olamide", role="Engineering Technician", text="Support for engineering operations and equipment handling."),
 ]
+
+# ------------------------------------------------- structured data (JSON-LD)
+# Google reads this to show CNP's name, logo, contacts and services in search.
+SOCIAL = [
+    "https://www.linkedin.com/company/cnp-engineering-services/",
+    "https://www.instagram.com/cnp_engineering_services/",
+    "https://www.youtube.com/@cnpmedia9969",
+]
+SERVICES = [
+    ("Structural design", "Analysis and design of reinforced concrete and steel structures to BS 8110, Eurocode and BS 5950, with calculations and construction drawings."),
+    ("Structural integrity and forensic assessment", "Condition surveys and integrity assessments of existing, fire-damaged, ageing and failed structures, with repair and strengthening recommendations."),
+    ("Non-destructive testing (NDT)", "Rebound hammer, ultrasonic pulse velocity, cover and rebar scanning, crack and thickness testing from a Lagos State licensed NDT laboratory."),
+    ("Project management and construction supervision", "Supervision of structural works on site so that what is built matches the design."),
+    ("Civil infrastructure design", "Design of roads, drainage, bridges, culverts and intersections."),
+]
+
+
+def org_jsonld():
+    org_id = SITE + "/#organization"
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "ProfessionalService",
+                "@id": org_id,
+                "name": "CNP Engineering Services Ltd",
+                "alternateName": "CNP Engineering Services",
+                "url": SITE + "/",
+                "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/cnp-logo.png", "width": 760, "height": 268},
+                "image": SITE + "/assets/img/alpha01-helipad-pour.jpg",
+                "description": "Lagos engineering practice offering structural design, structural integrity and forensic assessment, non-destructive testing and construction supervision across Nigeria, with a Lagos State licensed NDT laboratory.",
+                "telephone": PHONE,
+                "email": EMAIL,
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "13 Tangayika Crescent, Crown Estate",
+                    "addressLocality": "Lekki",
+                    "addressRegion": "Lagos",
+                    "addressCountry": "NG",
+                },
+                "areaServed": {"@type": "Country", "name": "Nigeria"},
+                "sameAs": SOCIAL,
+                "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": PHONE, "email": EMAIL, "areaServed": "NG", "availableLanguage": "English"},
+                "knowsAbout": [name for name, _ in SERVICES],
+                "hasOfferCatalog": {
+                    "@type": "OfferCatalog",
+                    "name": "Engineering services",
+                    "itemListElement": [
+                        {"@type": "Offer", "itemOffered": {"@type": "Service", "name": name, "description": desc, "provider": {"@id": org_id}, "areaServed": {"@type": "Country", "name": "Nigeria"}}}
+                        for name, desc in SERVICES
+                    ],
+                },
+            },
+            {
+                "@type": "WebSite",
+                "@id": SITE + "/#website",
+                "url": SITE + "/",
+                "name": "CNP Engineering Services",
+                "publisher": {"@id": org_id},
+                "inLanguage": "en-NG",
+            },
+        ],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
 
 # --------------------------------------------------------------- templates
 FONTS = '<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>'
@@ -99,6 +192,7 @@ def head(title, desc, path):
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 {FONTS}
 <link rel="stylesheet" href="assets/css/site.css">
+{org_jsonld()}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -186,6 +280,26 @@ def survey_row(s):
     return f"""<article class="survey">
   <img src="assets/img/{s['img']}" alt="{escape(s['alt'])}" loading="lazy">
   <div><h3>{escape(s['name'])}</h3><div class="where">{escape(s['place'])}</div><p>{escape(s['text'])}</p></div>
+</article>"""
+
+
+def showcase_row(c):
+    imgs = "".join(
+        f'<img{" class=\"model\"" if kind == "model" else ""} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy">'
+        for f, alt, w, h, kind in c["imgs"])
+    where = " | ".join(x for x in (c["place"], c["sector"], c["year"]) if x)
+    return f"""<article class="showcase">
+  <div class="media">{imgs}</div>
+  <div class="copy">
+    <h3>{escape(c['name'])}</h3>
+    <div class="where">{escape(where)}</div>
+    <p class="scope">{escape(c['scope'])}</p>
+    <dl>
+      <dt>The structure</dt><dd>{escape(c['structure'])}</dd>
+      <dt>The challenge</dt><dd>{escape(c['challenge'])}</dd>
+      <dt>How we solved it</dt><dd>{escape(c['solution'])}</dd>
+    </dl>
+  </div>
 </article>"""
 
 
@@ -343,18 +457,28 @@ def build():
 
     # --------------------------------------------------------- projects
     cards = "\n".join(project_card(p) for p in DESIGN_PROJECTS)
+    shows = "\n".join(showcase_row(c) for c in SHOWCASES)
     rows = "\n".join(survey_row(s) for s in SURVEYS)
     page("projects.html",
          "Projects | CNP Engineering Services",
-         "Selected structural design, supervision, condition survey and marine projects by CNP Engineering Services across Nigeria.",
+         "Structural design, forensic and condition assessment, bridge, long-span roof and marine projects by CNP Engineering Services across Nigeria.",
          f"""<section class="page-head">
   <div class="wrap">
     <h1>Projects</h1>
-    <p>Selected work in structural design and supervision, condition surveys and marine infrastructure.</p>
+    <p>Selected work in structural design and supervision, condition surveys, bridges, long-span roofs and marine infrastructure.</p>
   </div>
 </section>
 
 <section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Problems we have solved</h2><p>The structure, the challenge and how we resolved it, from the project showcases we share each week.</p></div></div>
+    <div class="showcases">
+{shows}
+    </div>
+  </div>
+</section>
+
+<section class="band mist">
   <div class="wrap">
     <div class="section-head"><h2>Design and construction supervision</h2></div>
     <div class="projects">
@@ -363,7 +487,7 @@ def build():
   </div>
 </section>
 
-<section class="band mist">
+<section class="band">
   <div class="wrap">
     <div class="section-head"><div><h2>Condition surveys and integrity appraisals</h2><p>Assessments backed by our NDT laboratory.</p></div></div>
     <div class="surveys">
@@ -372,7 +496,7 @@ def build():
   </div>
 </section>
 
-<section class="band">
+<section class="band mist">
   <div class="wrap">
     <div class="section-head"><h2>Marine infrastructure</h2></div>
     <div class="feature">
