@@ -42,8 +42,6 @@ DESIGN_PROJECTS = [
          img="gtbank-jabi.jpg", alt="Render of the remodelled GTBank branch at Jabi"),
     dict(name="Campus ICT Centre", place="University campus, South-West Nigeria", scope="Structural design of a two-storey ICT centre with a steel truss roof", sector="Institutional",
          img="campus-ict-centre-model.jpg", alt="Structural model of the campus ICT centre with its steel truss roof", kind="model"),
-    dict(name="Auto Parts Market", place="South-East Nigeria", scope="Structural scheme, Revit model and drawings for a two-storey trading complex", sector="Retail",
-         img="auto-parts-market-model.jpg", alt="Structural model of the two-storey auto parts market built around open courtyards", kind="model"),
 ]
 
 SURVEYS = [
