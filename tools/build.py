@@ -60,21 +60,29 @@ SURVEYS = [
 # exact address or specific dates). Each one: structural system, challenge, solution.
 # imgs: (file, alt, width, height, kind) where kind "model" = shown whole on white.
 SHOWCASES = [
-    dict(name="Pedestrian bridge over a busy road", place="South-East Nigeria", year="2025 to 2026", sector="Infrastructure",
+    dict(slug="collapsed-telecom-tower", name="Collapsed 60 m telecom tower: finding out why", place="South-West Nigeria", year="April 2023", sector="Forensic assessment",
+         scope="Forensic structural assessment of a collapsed steel lattice tower",
+         structure="A three-legged, self-supporting lattice tower, 60 m tall, built entirely from steel angle sections. The legs stand 4.52 m apart at the base and about 1.05 m apart at the top, in 2 m lengths joined by bolted splices, with leg angles stepping down from 150 mm to 90 mm and diagonal and horizontal angles bracing every face. Each leg sits on a 25 mm base plate, held by eight 25 mm bolts on a 750 mm square concrete stub column. Near the top it carried nine antennas and twelve radio units, with two microwave dishes at 28 m.",
+         challenge="The tower came down during a heavy rainstorm and had already been dismantled by the time of our inspection. The cause had to be found from the wreckage, the steel and the records.",
+         solution="On site, the legs had buckled at about 16 m while the base plates and their connections were intact, so this was not a foundation failure. A tensile test on a recovered section gave an average yield stress of about 457 N/mm\u00b2, well above the 355 N/mm\u00b2 expected for the legs, so the steel was not to blame. We rebuilt the tower in MStower with every antenna in place, a 42 m/s basic wind speed and TIA-222-G. Under full design wind the lower legs reached up to 194% of their capacity, some horizontal bracings exceeded 400%, and bolts in the lower legs failed. Inspection records from 2019 and 2022 showed missing members, loose and missing bolts and the tower racked at 30 m; it was straightened, but there was no record of the missing members being replaced. The collapse had more than one cause: members too light for the design wind, in a tower already weakened by missing members and loose bolts.",
+         imgs=[("telecom-tower-collapsed.jpg", "The collapsed 60 m steel lattice telecom tower, folded over after the storm", 528, 330, ""),
+               ("telecom-tower-site-evidence.jpg", "Site photographs: tower legs buckled at about 16 m and the base plates still intact", 1000, 560, "model"),
+               ("telecom-tower-utilisation.jpg", "Chart of maximum utilisation by height under full design wind: lower legs up to 194% and horizontal bracings over 400% of capacity", 1000, 560, "model")]),
+    dict(slug="pedestrian-bridge", name="Pedestrian bridge over a busy road", place="South-East Nigeria", year="2025 to 2026", sector="Infrastructure",
          scope="Structural design of the steel bridge, towers and piled foundations",
          structure="A steel box truss about 2 m wide and 2.4 m deep, with 350 mm SHS chords and 100 mm SHS diagonals, runs over four supports with a main span of about 26 m over the road. Two reinforced concrete towers carry the ramps and stairs, and a pier column stands on each side of the road. Circular steel hoops at 4.9 m centres carry the cladding. The bridge was analysed in Tekla Structural Designer, and the truss was checked again in Robot for a 4 kN/m\u00b2 crowd load.",
          challenge="There was no room beside the road for a raft foundation, and service pipes ran through the foundation of one tower, where the column positions could not move. During construction, one more pile position was lost.",
          solution="The towers went onto 600 mm bored piles. At the pipe-side tower the piles were placed where the ground was clear, on both sides of each column, with cantilever ground beams and a 750 mm deep transfer beam picking up the column. Those piles went to 25 m, and the beams, caps and piles were checked together in CSI SAFE with the piles modelled as springs. Where the further pile position was lost, two piles were added beside the column, at least 2.5 diameters apart, under a three-pile cap.",
          imgs=[("pedestrian-bridge-model.jpg", "Structural model of the steel box truss pedestrian bridge, its two concrete towers and stairs", 992, 550, "model"),
                ("pedestrian-bridge-3d.jpg", "3D view of the bridge truss and cladding hoops spanning the road", 1080, 540, "")]),
-    dict(name="Chapel roof: 60.7 m clear span", place="Port Harcourt, Rivers State", year="Roofed May 2025", sector="Institutional",
+    dict(slug="chapel-roof", name="Chapel roof: 60.7 m clear span", place="Port Harcourt, Rivers State", year="Roofed May 2025", sector="Institutional",
          scope="Structural design of the steel roof and concrete frame, from concept to construction",
          structure="A round hall 60.7 m across with no internal column. Twenty steel lattice rafters, each about 36 m long, rise from a reinforced concrete perimeter frame of 20 columns tied by ring beams up to the 11.55 m eaves, and lock into a 1.2 m diameter steel compression ring at the crown.",
          challenge="The architect's conical roof had to span the whole hall on the perimeter frame alone, rising to a crown, with nothing inside the space to hold it up.",
          solution="We modelled the building in Revit and analysed the roof as one STAAD.Pro space frame with 1,160 nodes and 2,320 members. During erection the crown ring sat on a temporary support. Once the rings and purlins had tied the rafters into one shell, the support came out and the roof carried itself.",
          imgs=[("chapel-roof-completed.jpg", "Aerial view of the roofed chapel with its conical steel roof rising to the crown", 1070, 748, ""),
                ("chapel-roof-steel-frame.jpg", "The steel lattice rafters meeting the compression ring at the crown during erection", 1400, 788, "")]),
-    dict(name="Lakeside residence on a raft", place="Lagos", year="", sector="Residential",
+    dict(slug="lakeside-residence", name="Lakeside residence on a raft", place="Lagos", year="", sector="Residential",
          scope="Complete structural design, from raft to roof",
          structure="A home of ground floor, first floor and loft under a roof with deep cantilevered edges, with wide terraces, two staircases and a lift. The frame is C35 concrete, with 150 mm suspended slabs on 230 mm wide beams, and roof edge beams up to 230 x 900 mm carrying 300 mm thick overhang slabs. Steel pergolas in UC and SHS sections are tied into the concrete frame.",
          challenge="A three-level house with heavy roof overhangs had to sit on compacted fill beside the water, with a lift pit that stays dry.",
@@ -168,11 +176,166 @@ def org_jsonld():
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
+# ----------------------------------------------------------- service pages
+# One page per core service, written around the terms clients search for.
+# related: (title, line, href, img, kind)
+SERVICE_PAGES = [
+    dict(path="structural-design.html", short="Structural design",
+         title="Structural Design Services in Lagos, Nigeria | CNP Engineering Services",
+         desc="Structural engineers in Lagos designing reinforced concrete and steel buildings, long-span roofs, bridges and foundations to BS 8110, Eurocode and BS 5950, with calculations and construction drawings.",
+         h1="Structural design",
+         lede="Reinforced concrete and steel structures for homes, commercial and public buildings, long-span roofs and bridges across Nigeria, designed in Lagos by COREN-registered engineers.",
+         intro=["We take a project from the architect's drawings to a structure that can be built: the structural scheme, analysis and member design, foundations suited to the ground, and a full set of construction drawings backed by calculations.",
+                "We design to BS 8110, Eurocode and BS 5950. Each structure is modelled in 3D and analysed in recognised software such as STAAD.Pro, Tekla Structural Designer and CSI SAFE, and our drawings are produced from the model so that plans, sections and details agree."],
+         list_title="What we design",
+         items=["Residential buildings and estates", "Multi-storey commercial and public buildings", "Industrial buildings", "Long-span steel roofs and roof trusses", "Bridges, culverts and intersections", "Towers and telecommunication masts", "Foundations: pads, rafts and piles", "Marine structures: helipads and jetties"],
+         when_title="When to bring us in",
+         when=["As soon as the architectural scheme is taking shape, so the structure can be planned with it", "When a design needs checking or redesigning before construction starts", "When a building is to be extended, or floors added to an existing frame"],
+         get_title="What you receive",
+         get=["Structural scheme and general arrangement drawings", "Design calculations to the agreed code", "Foundation design matched to the soil investigation", "Reinforcement and steelwork detail drawings with bar bending schedules", "Answers to contractor queries during construction"],
+         img=("chapel-roof-steel-frame.jpg", "Steel lattice rafters of a 60.7 m span chapel roof meeting the compression ring at the crown", 1400, 788, ""),
+         caption="Chapel roof, Port Harcourt: 60.7 m clear span in steel",
+         related=[("Chapel roof: 60.7 m clear span", "Steel lattice roof on a concrete perimeter frame, Port Harcourt", "projects.html#chapel-roof", "chapel-roof-completed.jpg", ""),
+                  ("Pedestrian bridge over a busy road", "Steel box truss on piled concrete towers, South-East Nigeria", "projects.html#pedestrian-bridge", "pedestrian-bridge-model.jpg", "model"),
+                  ("Lakeside residence on a raft", "A three-level home on one raft beside the water, Lagos", "projects.html#lakeside-residence", "lakeside-residence-model.jpg", "model")]),
+    dict(path="structural-integrity-assessment.html", short="Structural integrity and forensic assessment",
+         title="Structural Integrity and Forensic Assessment in Lagos, Nigeria | CNP",
+         desc="Structural integrity tests, condition surveys and forensic investigations of existing, fire-damaged, cracked and collapsed structures in Lagos and across Nigeria, backed by our own licensed NDT laboratory.",
+         h1="Structural integrity and forensic assessment",
+         lede="Is the building safe? Can it take another floor? Why did it crack or fail? We answer with site evidence, testing and analysis.",
+         intro=["We assess existing buildings and structures for owners, developers and facility managers: ageing frames, fire-damaged buildings, buildings planned for extension or change of use, and structures that have cracked or failed.",
+                "Every assessment combines what we see on site with what we measure, using our own Lagos State licensed NDT laboratory, and with a structural analysis of the building as it stands. The report sets out the findings in plain terms and gives clear recommendations for repair or strengthening."],
+         list_title="How we assess a structure",
+         items=["Visual inspection and condition survey of the structure", "Non-destructive testing: rebound hammer, ultrasonic pulse velocity, cover and rebar scanning, crack and thickness measurement", "Material tests on recovered samples where needed", "Review of drawings, earlier reports and maintenance records", "Structural analysis of the structure as found", "Findings, with repair or strengthening recommendations"],
+         when_title="When you need one",
+         when=["After a fire, before the building is reused or repaired", "When cracks, deflection, spalling or corroded reinforcement appear", "Before adding floors, extending or changing the use of a building", "To confirm that an ageing structure is still fit for use", "After a collapse or partial failure, to establish the cause"],
+         get_title="What you receive",
+         get=["A written assessment report with photographs and test results", "A clear statement on the condition and capacity of the structure", "Repair, strengthening or further investigation recommendations", "Strengthening design, if the work goes ahead"],
+         img=("telecom-tower-site-evidence.jpg", "Site photographs of a collapsed telecom tower: legs buckled at about 16 m and base plates intact", 1000, 560, ""),
+         caption="Forensic assessment of a collapsed 60 m telecom tower",
+         related=[("Collapsed 60 m telecom tower", "Forensic assessment: why a steel lattice tower failed", "projects.html#collapsed-telecom-tower", "telecom-tower-collapsed.jpg", ""),
+                  ("Bookshop House, Broad Street", "NDT appraisal of severe fire damage to the structural frame", "projects.html#surveys", "bookshop-house.jpg", ""),
+                  ("Enyimba Hotel, Aba", "Integrity assessment and NDT mapping of a long-standing hotel", "projects.html#surveys", "enyimba-hotel-existing.jpg", "")]),
+    dict(path="ndt-testing.html", short="Non-destructive testing (NDT)",
+         title="Non-Destructive Testing (NDT) of Concrete in Lagos, Nigeria | CNP",
+         desc="Lagos State licensed NDT laboratory: rebound hammer, ultrasonic pulse velocity (UPV), rebar and cover scanning, crack and thickness testing of concrete and steel structures across Nigeria.",
+         h1="Non-destructive testing (NDT)",
+         lede="Test the concrete and steel in a structure without breaking it open, with a laboratory licensed by the Lagos State Government.",
+         intro=["NDT shows what is inside a structure: how strong and uniform the concrete is, where the reinforcement sits and how much cover protects it, and where there are cracks or voids.",
+                "CNP runs its own fully equipped NDT laboratory, licensed by the Lagos State Government as a private non-destructive testing laboratory. Our engineers plan the tests, carry them out on site and interpret the results against the structure itself, so the report answers the question you asked."],
+         list_title="Tests we carry out",
+         items=["Rebound hammer (Schmidt hammer): surface hardness, used to estimate concrete compressive strength", "Ultrasonic pulse velocity (MATEST UPV tester): uniformity of the concrete, voids and internal defects", "Rebound hammer and UPV combined, for a better estimate of strength", "Rebar detection and cover (Profoscope, LG-G100): bar positions, spacing and cover depth", "Crack testing (HC-F600): crack measurement and micro-flaw detection", "Ultrasonic thickness gauge: thickness where only one face can be reached", "Dimensional survey with laser tape and precision calipers"],
+         when_title="When NDT helps",
+         when=["To check the quality of newly cast concrete", "Before buying, extending or changing the use of an existing building", "After a fire, to map the extent of the damage", "As part of a structural integrity assessment", "To locate reinforcement before drilling, coring or fixing into concrete"],
+         get_title="What you receive",
+         get=["A test plan agreed before work starts", "Test locations marked on drawings or sketches", "Results for every test point", "An engineer's interpretation, with conclusions and recommendations"],
+         img=("enyimba-hotel-existing.jpg", "The existing Enyimba Hotel structure in Aba, assessed with extensive NDT mapping", 618, 350, ""),
+         caption="Enyimba Hotel, Aba: integrity assessment with extensive NDT mapping",
+         related=[("Total E&P logistics base, Oniru", "Integrity assessment and full NDT evaluation", "projects.html#surveys", "total-ep-oniru.jpg", ""),
+                  ("Bookshop House, Broad Street", "NDT appraisal of a fire-damaged frame", "projects.html#surveys", "bookshop-house.jpg", ""),
+                  ("Purple Mall, Lekki", "Integrity assessment to verify material capacity", "projects.html#surveys", "purple-mall-lekki.jpg", "")]),
+    dict(path="construction-supervision.html", short="Project management and construction supervision",
+         title="Construction Supervision and Project Management in Lagos, Nigeria | CNP",
+         desc="Structural construction supervision and project management in Lagos and across Nigeria: engineers on site so that what is built matches the design, from foundations to roof.",
+         h1="Project management and construction supervision",
+         lede="Engineers on site, so that what is built matches what was designed.",
+         intro=["We supervise structural works on site, from the foundations to the roof. A named project manager runs each job, with clear lines of responsibility to the client, the contractor and the other consultants.",
+                "When the site throws up something the drawings did not expect, such as a lost pile position or a buried service in the way, we resolve it with the design team quickly so the work can carry on safely."],
+         list_title="What we check on site",
+         items=["Setting out and excavations against the drawings", "Reinforcement before every concrete pour: bar sizes, spacing, laps and cover", "Formwork and propping", "Concrete supply, placing, sampling and curing", "Steelwork erection, bolting and bearings", "Temporary works and the sequence of construction"],
+         when_title="When to appoint us",
+         when=["Before work starts on site, so supervision covers the foundations", "When a structure is complex: long spans, transfer structures, piled foundations or work over water", "When a lender, owner or regulator needs independent engineering oversight"],
+         get_title="What you receive",
+         get=["Regular site inspection reports", "Records of checks before each concrete pour", "Prompt answers to site queries and design changes", "A completion record of the structural works"],
+         img=("piers-place-construction.jpg", "Piers Place office building in Yaba under construction", 797, 840, ""),
+         caption="Piers Place, Yaba: structural design and supervision",
+         related=[("Enyimba Hotel (Radisson), Aba", "Assessment, design and construction supervision", "projects.html#design", "enyimba-radisson-render.jpg", ""),
+                  ("Alpha01 helipad and jetty", "From structural model to on-water concrete casting", "projects.html#marine", "alpha01-helipad-aerial.jpg", ""),
+                  ("Chapel roof: 60.7 m clear span", "Erected on a temporary crown support, then released", "projects.html#chapel-roof", "chapel-roof-steel-frame.jpg", "")]),
+]
+
+
+def service_jsonld(sp):
+    url = SITE + "/" + sp["path"]
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "Service", "@id": url + "#service", "name": sp["short"], "serviceType": sp["short"],
+             "description": sp["desc"], "url": url, "provider": {"@id": SITE + "/#organization"},
+             "areaServed": {"@type": "Country", "name": "Nigeria"}},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Services", "item": SITE + "/services.html"},
+                {"@type": "ListItem", "position": 3, "name": sp["short"], "item": url}]},
+        ],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
+def ticks(items):
+    return '<ul class="ticks">' + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul>"
+
+
+def service_page(sp):
+    f, alt, w, h, kind = sp["img"]
+    rel = "\n".join(
+        f'<a class="rel" href="{href}"><img{" class=\"model\"" if k == "model" else ""} src="assets/img/{im}" alt="" loading="lazy"><span class="t">{escape(t)}</span><span class="s">{escape(line)}</span></a>'
+        for t, line, href, im, k in sp["related"])
+    others = "".join(f'<a class="btn ghost" href="{o["path"]}">{escape(o["short"])}</a>' for o in SERVICE_PAGES if o is not sp)
+    intro = "".join(f"<p>{escape(x)}</p>" for x in sp["intro"])
+    body = f"""<section class="page-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="services.html">Services</a> / <span aria-current="page">{escape(sp['short'])}</span></nav>
+    <h1>{escape(sp['h1'])}</h1>
+    <p>{escape(sp['lede'])}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap svc-grid">
+    <div class="svc-copy">
+      {intro}
+      <h2>{escape(sp['list_title'])}</h2>
+      {ticks(sp['items'])}
+    </div>
+    <figure class="svc-fig">
+      <img{' class="model"' if kind == "model" else ""} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}">
+      <figcaption>{escape(sp['caption'])}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band mist">
+  <div class="wrap two">
+    <div><h2>{escape(sp['when_title'])}</h2>{ticks(sp['when'])}</div>
+    <div><h2>{escape(sp['get_title'])}</h2>{ticks(sp['get'])}</div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="section-head"><div><h2>Related work</h2><p>Projects where this service made the difference.</p></div><a class="btn ghost" href="projects.html">All projects</a></div>
+    <div class="related">
+{rel}
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <div class="section-head"><h2>Other services</h2></div>
+    <div class="svc-links">{others}<a class="btn ghost" href="services.html">All services</a></div>
+  </div>
+</section>
+
+{CTA}"""
+    (OUT / sp["path"]).write_text(head(sp["title"], sp["desc"], sp["path"], extra=service_jsonld(sp)) + header("services.html") + body + footer(), encoding="utf-8")
+
 # --------------------------------------------------------------- templates
 FONTS = '<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>'
 
 
-def head(title, desc, path):
+def head(title, desc, path, extra=""):
     url = SITE + "/" + ("" if path == "index.html" else path)
     return f"""<!doctype html>
 <html lang="en-NG">
@@ -192,7 +355,7 @@ def head(title, desc, path):
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 {FONTS}
 <link rel="stylesheet" href="assets/css/site.css">
-{org_jsonld()}
+{org_jsonld()}{extra}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -288,7 +451,7 @@ def showcase_row(c):
         f'<img{" class=\"model\"" if kind == "model" else ""} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy">'
         for f, alt, w, h, kind in c["imgs"])
     where = " | ".join(x for x in (c["place"], c["sector"], c["year"]) if x)
-    return f"""<article class="showcase">
+    return f"""<article class="showcase" id="{c['slug']}">
   <div class="media">{imgs}</div>
   <div class="copy">
     <h3>{escape(c['name'])}</h3>
@@ -313,6 +476,7 @@ NDT_BAND = """<section class="band on-dark grid-bg" id="ndt">
         <li>Material appraisal</li>
         <li>Accurate data gathering</li>
       </ul>
+      <p class="band-link"><a class="btn ghost" href="ndt-testing.html">Our NDT testing services</a></p>
     </div>
     <div class="equip">
       <div>
@@ -434,20 +598,20 @@ def build():
 <section class="band tight">
   <div class="wrap">
     <article class="service">
-      <h3>Structural design</h3>
-      <div><p>Analysis and design of reinforced concrete and steel structures, from homes to multi-storey commercial, hospitality and institutional buildings. We work to BS 8110, Eurocode and BS 5950, and deliver calculations and construction drawings that contractors can build from.</p></div>
+      <h3><a href="structural-design.html">Structural design</a></h3>
+      <div><p>Analysis and design of reinforced concrete and steel structures, from homes to multi-storey commercial, hospitality and institutional buildings. We work to BS 8110, Eurocode and BS 5950, and deliver calculations and construction drawings that contractors can build from.</p><p><a class="more" href="structural-design.html">Structural design in detail</a></p></div>
     </article>
     <article class="service">
       <h3>Civil infrastructure</h3>
       <div><p>Design, planning and front-end services for roads, drainage, bridges, culverts and intersections, and for water resources and transportation works.</p></div>
     </article>
     <article class="service">
-      <h3>Structural investigation and appraisal</h3>
-      <div><p>Condition surveys and integrity assessments of existing buildings, including fire-damaged structures, ageing frames and buildings planned for extension or change of use. We combine site inspection, NDT and structural analysis, and give clear recommendations for repair or strengthening.</p></div>
+      <h3><a href="structural-integrity-assessment.html">Structural investigation and appraisal</a></h3>
+      <div><p>Condition surveys and integrity assessments of existing buildings, including fire-damaged structures, ageing frames and buildings planned for extension or change of use. We combine site inspection, NDT and structural analysis, and give clear recommendations for repair or strengthening.</p><p><a class="more" href="structural-integrity-assessment.html">Structural integrity and forensic assessment in detail</a></p></div>
     </article>
     <article class="service">
-      <h3>Construction supervision and project management</h3>
-      <div><p>Supervision of structural works on site so that what is built matches the design, with a project team that keeps clear lines of responsibility with the client and other consultants.</p></div>
+      <h3><a href="construction-supervision.html">Construction supervision and project management</a></h3>
+      <div><p>Supervision of structural works on site so that what is built matches the design, with a project team that keeps clear lines of responsibility with the client and other consultants.</p><p><a class="more" href="construction-supervision.html">Construction supervision in detail</a></p></div>
     </article>
   </div>
 </section>
@@ -478,7 +642,7 @@ def build():
   </div>
 </section>
 
-<section class="band mist">
+<section class="band mist" id="design">
   <div class="wrap">
     <div class="section-head"><h2>Design and construction supervision</h2></div>
     <div class="projects">
@@ -487,7 +651,7 @@ def build():
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="surveys">
   <div class="wrap">
     <div class="section-head"><div><h2>Condition surveys and integrity appraisals</h2><p>Assessments backed by our NDT laboratory.</p></div></div>
     <div class="surveys">
@@ -496,7 +660,7 @@ def build():
   </div>
 </section>
 
-<section class="band mist">
+<section class="band mist" id="marine">
   <div class="wrap">
     <div class="section-head"><h2>Marine infrastructure</h2></div>
     <div class="feature">
@@ -598,6 +762,10 @@ def build():
   </div>
 </section>""")
 
+    # ---------------------------------------------------- service pages
+    for sp in SERVICE_PAGES:
+        service_page(sp)
+
     # -------------------------------------------------------------- 404
     page("404.html", "Page not found | CNP Engineering Services", "The page you asked for is not on this site.",
          """<section class="page-head">
@@ -609,7 +777,7 @@ def build():
 </section>""")
 
     # ----------------------------------------------------- sitemap/robots
-    urls = "".join(f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>" for p in ["index.html", "services.html", "projects.html", "about.html", "contact.html"])
+    urls = "".join(f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>" for p in ["index.html", "services.html"] + [sp["path"] for sp in SERVICE_PAGES] + ["projects.html", "about.html", "contact.html"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     print("Built", sorted(p.name for p in OUT.glob("*.*")))
