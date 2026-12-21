@@ -6,8 +6,10 @@ Edit the content below (projects, team, text), then run:
 The generated HTML in public_html/ is what goes live on cnpesl.com.
 """
 from pathlib import Path
+from hashlib import md5
 from html import escape
 import json
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public_html"
@@ -25,9 +27,9 @@ NAV = [("index.html", "Home"), ("services.html", "Services"), ("projects.html", 
 # ---------------------------------------------------------------- projects
 # kind "model" = 3D structural model on white (shown whole, not cropped)
 DESIGN_PROJECTS = [
-    dict(name="Enyimba Hotel (Radisson), Aba", place="Aba, Abia State", scope="Structural assessment, design and construction supervision", sector="Hospitality",
+    dict(name="Enyimba Hotel (Radisson), Aba", page="project-enyimba-hotel-radisson.html", place="Aba, Abia State", scope="Structural assessment, design and construction supervision", sector="Hospitality",
          img="enyimba-radisson-render.jpg", alt="Render of the Radisson hotel, Aba"),
-    dict(name="Piers Place, Yaba", place="Yaba, Lagos", scope="Structural design and supervision", sector="Commercial",
+    dict(name="Piers Place, Yaba", page="project-piers-place-yaba.html", place="Yaba, Lagos", scope="Structural design and supervision", sector="Commercial",
          img="piers-place-completed.jpg", alt="Completed Piers Place office building in Yaba"),
     dict(name="Royal Centre, Oniru", place="Victoria Island, Lagos", scope="Structural design and construction supervision", sector="Commercial",
          img="oniru-royal-centre.jpg", alt="Structural model of the Royal Centre at Oniru", kind="model"),
@@ -41,7 +43,7 @@ DESIGN_PROJECTS = [
          img="kmaroun-ijora.jpg", alt="3D structural view of the K'Maroun Complex", kind="model"),
     dict(name="Lekki Hub / GTBank branch, Jabi", place="Jabi, Abuja", scope="Structural design for building remodelling", sector="Corporate",
          img="gtbank-jabi.jpg", alt="Render of the remodelled GTBank branch at Jabi"),
-    dict(name="Campus ICT Centre", place="University campus, South-West Nigeria", scope="Structural design of a two-storey ICT centre with a steel truss roof", sector="Institutional",
+    dict(name="Campus ICT Centre", page="project-campus-ict-centre.html", place="University campus, South-West Nigeria", scope="Structural design of a two-storey ICT centre with a steel truss roof", sector="Institutional",
          img="campus-ict-centre-model.jpg", alt="Structural model of the campus ICT centre with its steel truss roof", kind="model"),
 ]
 
@@ -60,6 +62,14 @@ SURVEYS = [
 # exact address or specific dates). Each one: structural system, challenge, solution.
 # imgs: (file, alt, width, height, kind) where kind "model" = shown whole on white.
 SHOWCASES = [
+    dict(slug="auditorium-roof", name="Auditorium roof: a 26.5 m span built to move", place="South-East Nigeria", year="", sector="Institutional",
+         scope="Structural design of the steel roof, its bearings and restraints",
+         structure="A 13 degree duopitch roof, 30.4 m long, carried by seven steel Pratt trusses at just over 5 m centres, spanning 26.5 m clear. Each truss is 1.2 m deep at the eaves and 1.7 m at the apex, with double angle chords and single angle webs on gusset plates, made in two halves and bolted together on site. Hollow section purlins at 1.2 m centres carry the aluminium sheeting, cross bracing in the end bays takes the wind to the gable trusses, and seven tie lines run the length of the bottom chords.",
+         challenge="A truss this long does not stay still. Under load it sags, and its ends spread outwards by up to 45 mm. Pin both ends and that movement becomes a horizontal push on the supports. Wind then reverses the forces: uplift of up to 46 kN at each truss end puts the bottom chord, normally in tension, into compression.",
+         solution="One end of each truss is pinned and the other slides on PTFE against stainless steel, in slotted holes, so no more than 14 kN of friction reaches the support. The trusses are pre-cambered 30 mm at the apex, against a calculated deflection of 33 mm under imposed load. The gable trusses are held sideways by the gable walls but left free to move, 20 mm up or down and 25 mm along the span. The seven tie lines hold the bottom chords sideways, so they do not buckle when the wind lifts the roof.",
+         imgs=[("auditorium-roof-model.jpg", "Revit model of the auditorium roof: seven steel trusses with purlins, bracing and bottom chord ties", 1000, 552, "model"),
+               ("auditorium-roof-system.jpg", "Roof system: hollow section purlins, end bay cross bracing, gable trusses and seven bottom chord tie lines", 992, 552, "model"),
+               ("auditorium-roof-sliding-bearing.jpg", "Detail of the sliding bearing: base plate with slotted holes on PTFE and stainless steel", 790, 390, "model")]),
     dict(slug="collapsed-telecom-tower", name="Collapsed 60 m telecom tower: finding out why", place="South-West Nigeria", year="April 2023", sector="Forensic assessment",
          scope="Forensic structural assessment of a collapsed steel lattice tower",
          structure="A three-legged, self-supporting lattice tower, 60 m tall, built entirely from steel angle sections. The legs stand 4.52 m apart at the base and about 1.05 m apart at the top, in 2 m lengths joined by bolted splices, with leg angles stepping down from 150 mm to 90 mm and diagonal and horizontal angles bracing every face. Each leg sits on a 25 mm base plate, held by eight 25 mm bolts on a 750 mm square concrete stub column. Near the top it carried nine antennas and twelve radio units, with two microwave dishes at 28 m.",
@@ -195,9 +205,9 @@ SERVICE_PAGES = [
          get=["Structural scheme and general arrangement drawings", "Design calculations to the agreed code", "Foundation design matched to the soil investigation", "Reinforcement and steelwork detail drawings with bar bending schedules", "Answers to contractor queries during construction"],
          img=("chapel-roof-steel-frame.jpg", "Steel lattice rafters of a 60.7 m span chapel roof meeting the compression ring at the crown", 1400, 788, ""),
          caption="Chapel roof, Port Harcourt: 60.7 m clear span in steel",
-         related=[("Chapel roof: 60.7 m clear span", "Steel lattice roof on a concrete perimeter frame, Port Harcourt", "projects.html#chapel-roof", "chapel-roof-completed.jpg", ""),
-                  ("Pedestrian bridge over a busy road", "Steel box truss on piled concrete towers, South-East Nigeria", "projects.html#pedestrian-bridge", "pedestrian-bridge-model.jpg", "model"),
-                  ("Lakeside residence on a raft", "A three-level home on one raft beside the water, Lagos", "projects.html#lakeside-residence", "lakeside-residence-model.jpg", "model")]),
+         related=[("Chapel roof: 60.7 m clear span", "Steel lattice roof on a concrete perimeter frame, Port Harcourt", "project-chapel-roof.html", "chapel-roof-completed.jpg", ""),
+                  ("Pedestrian bridge over a busy road", "Steel box truss on piled concrete towers, South-East Nigeria", "project-pedestrian-bridge.html", "pedestrian-bridge-model.jpg", "model"),
+                  ("Lakeside residence on a raft", "A three-level home on one raft beside the water, Lagos", "project-lakeside-residence.html", "lakeside-residence-model.jpg", "model")]),
     dict(path="structural-integrity-assessment.html", short="Structural integrity and forensic assessment",
          title="Structural Integrity and Forensic Assessment in Lagos, Nigeria | CNP",
          desc="Structural integrity tests, condition surveys and forensic investigations of existing, fire-damaged, cracked and collapsed structures in Lagos and across Nigeria, backed by our own licensed NDT laboratory.",
@@ -213,9 +223,9 @@ SERVICE_PAGES = [
          get=["A written assessment report with photographs and test results", "A clear statement on the condition and capacity of the structure", "Repair, strengthening or further investigation recommendations", "Strengthening design, if the work goes ahead"],
          img=("telecom-tower-site-evidence.jpg", "Site photographs of a collapsed telecom tower: legs buckled at about 16 m and base plates intact", 1000, 560, ""),
          caption="Forensic assessment of a collapsed 60 m telecom tower",
-         related=[("Collapsed 60 m telecom tower", "Forensic assessment: why a steel lattice tower failed", "projects.html#collapsed-telecom-tower", "telecom-tower-collapsed.jpg", ""),
+         related=[("Collapsed 60 m telecom tower", "Forensic assessment: why a steel lattice tower failed", "project-collapsed-telecom-tower.html", "telecom-tower-collapsed.jpg", ""),
                   ("Bookshop House, Broad Street", "NDT appraisal of severe fire damage to the structural frame", "projects.html#surveys", "bookshop-house.jpg", ""),
-                  ("Enyimba Hotel, Aba", "Integrity assessment and NDT mapping of a long-standing hotel", "projects.html#surveys", "enyimba-hotel-existing.jpg", "")]),
+                  ("Enyimba Hotel, Aba", "Integrity assessment and NDT mapping of a long-standing hotel", "project-enyimba-hotel-radisson.html", "enyimba-hotel-existing.jpg", "")]),
     dict(path="ndt-testing.html", short="Non-destructive testing (NDT)",
          title="Non-Destructive Testing (NDT) of Concrete in Lagos, Nigeria | CNP",
          desc="Lagos State licensed NDT laboratory: rebound hammer, ultrasonic pulse velocity (UPV), rebar and cover scanning, crack and thickness testing of concrete and steel structures across Nigeria.",
@@ -249,9 +259,9 @@ SERVICE_PAGES = [
          get=["Regular site inspection reports", "Records of checks before each concrete pour", "Prompt answers to site queries and design changes", "A completion record of the structural works"],
          img=("piers-place-construction.jpg", "Piers Place office building in Yaba under construction", 797, 840, ""),
          caption="Piers Place, Yaba: structural design and supervision",
-         related=[("Enyimba Hotel (Radisson), Aba", "Assessment, design and construction supervision", "projects.html#design", "enyimba-radisson-render.jpg", ""),
-                  ("Alpha01 helipad and jetty", "From structural model to on-water concrete casting", "projects.html#marine", "alpha01-helipad-aerial.jpg", ""),
-                  ("Chapel roof: 60.7 m clear span", "Erected on a temporary crown support, then released", "projects.html#chapel-roof", "chapel-roof-steel-frame.jpg", "")]),
+         related=[("Enyimba Hotel (Radisson), Aba", "Assessment, design and construction supervision", "project-enyimba-hotel-radisson.html", "enyimba-radisson-render.jpg", ""),
+                  ("Alpha01 helipad and jetty", "From structural model to on-water concrete casting", "project-alpha01-helipad.html", "alpha01-helipad-aerial.jpg", ""),
+                  ("Chapel roof: 60.7 m clear span", "Erected on a temporary crown support, then released", "project-chapel-roof.html", "chapel-roof-steel-frame.jpg", "")]),
 ]
 
 
@@ -331,11 +341,261 @@ def service_page(sp):
 {CTA}"""
     (OUT / sp["path"]).write_text(head(sp["title"], sp["desc"], sp["path"], extra=service_jsonld(sp)) + header("services.html") + body + footer(), encoding="utf-8")
 
+# ------------------------------------------------------------ case studies
+# One page per project. Entries with a "slug" take their text and pictures from
+# SHOWCASES above; the others carry their own sections and pictures.
+# video: ("youtube", id, upload date, seconds) plays on the page when clicked;
+#        ("instagram", post path, label) links out.
+CASES = [
+    dict(path="project-auditorium-roof.html", slug="auditorium-roof",
+         title="26.5 m Steel Truss Auditorium Roof, South-East Nigeria | CNP",
+         desc="How CNP designed a 26.5 m clear span auditorium roof with seven steel Pratt trusses, sliding PTFE bearings, pre-camber and wind uplift restraint.",
+         lede="Seven steel trusses, no internal columns, and supports detailed so the roof can move without pushing on the building.",
+         role="Structural engineer",
+         facts=[("26.5 m", "clear span"), ("7", "steel Pratt trusses"), ("30.4 m", "roof length"), ("30 mm", "pre-camber at the apex")],
+         video=("instagram", "reel/DhAhZYCoo3J", "Watch the project video on Instagram"),
+         service=("structural-design.html", "Structural design")),
+    dict(path="project-collapsed-telecom-tower.html", slug="collapsed-telecom-tower",
+         title="Forensic Assessment of a Collapsed Telecom Tower, Nigeria | CNP",
+         desc="Why a 60 m steel lattice telecom tower collapsed: site evidence, tensile tests, inspection records and an MStower analysis to TIA-222-G by CNP.",
+         lede="A 60 m steel lattice tower came down in a storm. We worked back from the wreckage, the steel and the records to the cause.",
+         role="Forensic structural engineer",
+         facts=[("60 m", "tower height"), ("16 m", "level where the legs buckled"), ("194%", "peak load on the lower legs, against capacity"), ("457 N/mm\u00b2", "average yield stress from the steel test")],
+         video=("instagram", "reel/Dguky6PIysF", "Watch the project video on Instagram"),
+         service=("structural-integrity-assessment.html", "Structural integrity and forensic assessment")),
+    dict(path="project-pedestrian-bridge.html", slug="pedestrian-bridge",
+         title="Steel Pedestrian Bridge Design, South-East Nigeria | CNP",
+         desc="Structural design of a steel box truss pedestrian bridge over a busy road, on concrete towers and bored piles placed around buried service pipes.",
+         lede="A steel box truss over live traffic, on foundations that had to be fitted around buried pipes and a tight site.",
+         role="Structural engineer",
+         facts=[("26 m", "main span, approximately"), ("600 mm", "bored piles"), ("25 m", "pile length at the pipe-side tower"), ("4 kN/m\u00b2", "crowd load checked")],
+         video=("youtube", "zT-VAOFwAwc", "2026-12-02T08:18:24-08:00", 174),
+         service=("structural-design.html", "Structural design")),
+    dict(path="project-chapel-roof.html", slug="chapel-roof",
+         title="60.7 m Clear Span Chapel Roof, Port Harcourt | CNP",
+         desc="Structural design of a round chapel roof in Port Harcourt: twenty 36 m steel lattice rafters spanning 60.7 m to a compression ring, with no internal column.",
+         lede="A round hall more than 60 m across, roofed in steel with nothing inside the space to hold it up.",
+         role="Structural engineer, from concept to construction",
+         facts=[("60.7 m", "clear span"), ("20", "steel lattice rafters"), ("36 m", "length of each rafter, approximately"), ("0", "internal columns")],
+         video=("youtube", "h8l3vhbXVW8", "2026-11-27T06:06:12-08:00", 91),
+         service=("structural-design.html", "Structural design")),
+    dict(path="project-lakeside-residence.html", slug="lakeside-residence",
+         title="Lakeside Residence on a Raft Foundation, Lagos | CNP",
+         desc="Complete structural design of a three-level lakeside home in Lagos on one stiffened raft foundation, with deep roof overhangs and a waterproofed lift pit.",
+         lede="A three-level home beside the water, standing on one stiffened raft from the lift pit to the terraces.",
+         role="Structural engineer, from raft to roof",
+         facts=[("1", "raft under the whole house"), ("1200 mm", "deep raft beams"), ("20 x 18.6 m", "raft on plan, approximately"), ("C35", "concrete frame")],
+         video=("instagram", "p/Dfmc5DuCMNK", "See the project slides on Instagram"),
+         service=("structural-design.html", "Structural design")),
+    dict(path="project-campus-ict-centre.html", name="Campus ICT Centre: two floors under one steel roof",
+         place="University campus, South-West Nigeria", year="", sector="Institutional",
+         scope="Structural model, design and full drawing set",
+         title="University ICT Centre Structural Design, South-West Nigeria | CNP",
+         desc="Structural design of a two-storey university ICT centre: concrete frame around an open courtyard, eight steel truss types and a raised roof on V-shaped struts.",
+         lede="A concrete frame wrapped around an open courtyard, a light steel roof over the wings, and a raised entrance roof on V-shaped struts.",
+         role="Structural engineer",
+         facts=[("2", "storeys around a courtyard"), ("84", "pad footings in three sizes"), ("8", "steel roof truss types"), ("+9.6 m", "roof crown over the entrance")],
+         sections=[("The structure", "A two-storey reinforced concrete frame on 84 square pad footings, with columns 230 mm thick, the same as the blockwork, 450 to 900 mm long, and 450 x 230 mm beams. The first floor is at +4.35 m. The frame was analysed and designed in Tekla Structural Designer to Eurocode 2 in C25/30 concrete, then modelled in Revit for the drawings."),
+                   ("The challenge", "The building wraps around a courtyard that stays open to the sky. The wings needed low sloping roofs, and the entrance needed a raised roof of its own, with its crown at about +9.6 m."),
+                   ("How we solved it", "Eight types of double angle steel truss make up one light roof. They carry 150 mm Zed purlins at 1.2 m centres, with anti-sag rods at mid-span and angle cross bracing, all in S355JR steel. At the entrance, inclined 114.3 mm circular hollow section struts rise in a V from a single post to carry the raised roof. Each strut is pinned with a 20 mm bolt through two fin plates, on a base plate held to a concrete stub column by four M20 bolts.")],
+         imgs=[("campus-ict-centre-model.jpg", "Structural model of the campus ICT centre with its steel truss roof", 920, 662, "model"),
+               ("campus-ict-centre-section.jpg", "Section through the model showing the courtyard, the concrete frame and the raised entrance roof", 1036, 330, "model"),
+               ("campus-ict-centre-roof.jpg", "Model view of the steel trusses, purlins and bracing over the two wings", 690, 304, "model"),
+               ("campus-ict-centre-strut.jpg", "Pinned base of the V-shaped steel struts on a concrete stub column", 410, 334, "model")],
+         video=("instagram", "p/DgLIMT5iPMh", "See the project slides on Instagram"),
+         service=("structural-design.html", "Structural design")),
+    dict(path="project-enyimba-hotel-radisson.html", name="Enyimba Hotel (Radisson), Aba",
+         place="Aba, Abia State", year="", sector="Hospitality",
+         scope="Structural assessment, design and construction supervision",
+         title="Enyimba Hotel (Radisson), Aba: Assessment and Design | CNP",
+         desc="CNP's work on the Enyimba Hotel (Radisson) in Aba, Abia State: structural integrity assessment with extensive NDT mapping, structural design and construction supervision.",
+         lede="A long-standing hotel structure in Aba, tested and assessed, then designed and supervised for its next life as a Radisson.",
+         role="Structural assessment, design and supervision",
+         facts=[],
+         sections=[("The building", "The Enyimba Hotel is a long-standing multi-storey concrete hotel structure in Aba, Abia State."),
+                   ("What CNP does", "We carried out a comprehensive structural integrity assessment of the existing structure, with extensive non-destructive testing to map its condition. CNP is also responsible for the structural design and for supervising the construction."),
+                   ("Why it matters", "Reusing an existing frame starts with knowing what is there. Having the assessment, the design and the site supervision with one engineer means the design rests on what was measured in the building.")],
+         imgs=[("enyimba-hotel-existing.jpg", "The existing Enyimba Hotel structure in Aba", 618, 350, ""),
+               ("enyimba-structural-model.jpg", "Structural model of the hotel", 370, 316, "model"),
+               ("enyimba-radisson-render.jpg", "Render of the Radisson hotel, Aba", 378, 316, "")],
+         video=None, service=("structural-integrity-assessment.html", "Structural integrity and forensic assessment")),
+    dict(path="project-piers-place-yaba.html", name="Piers Place, Yaba",
+         place="Yaba, Lagos", year="", sector="Commercial",
+         scope="Structural design and supervision of a commercial development",
+         title="Piers Place, Yaba, Lagos: Structural Design and Supervision | CNP",
+         desc="Piers Place, a completed multi-storey commercial building in Yaba, Lagos, with structural design and construction supervision by CNP Engineering Services.",
+         lede="A multi-storey commercial building in Yaba, followed by CNP from the structural model to the finished building.",
+         role="Structural design and supervision",
+         facts=[],
+         sections=[("The building", "Piers Place is a multi-storey commercial development in Yaba, Lagos, with a framed structure and a glazed front."),
+                   ("What CNP did", "We carried out the structural design and supervised the structural works on site. The pictures follow the job through its three stages: the structural model, the frame under construction and the completed building.")],
+         imgs=[("piers-place-completed.jpg", "Completed Piers Place office building in Yaba", 653, 795, ""),
+               ("piers-place-construction.jpg", "Piers Place under construction, with columns rising above the upper floors", 797, 840, ""),
+               ("piers-place-model.jpg", "Structural model of Piers Place", 262, 316, "model")],
+         video=None, service=("construction-supervision.html", "Project management and construction supervision")),
+    dict(path="project-alpha01-helipad.html", name="Alpha01 helipad and jetty",
+         place="Victoria Island, Lagos", year="", sector="Marine",
+         scope="Structural design and construction",
+         title="Alpha01 Helipad and Jetty, Victoria Island, Lagos | CNP",
+         desc="Design and construction of the Alpha01 helipad and jetty on the Lagos lagoon by CNP Engineering Services, from structural modelling to on-water concrete casting and finishing.",
+         lede="A helipad and access jetty standing in the Lagos lagoon, taken by CNP from structural model to final finishing.",
+         role="Structural design and construction",
+         facts=[],
+         sections=[("The structure", "An elevated helipad deck standing in the Lagos lagoon off Victoria Island, linked to the shore by an access jetty."),
+                   ("What CNP did", "CNP delivered the project from end to end: the structural modelling, the casting of the concrete deck over the water, and the final finishing.")],
+         imgs=[("alpha01-helipad-pour.jpg", "Concrete pour on the Alpha01 helipad deck, pumped from the shore", 883, 709, ""),
+               ("alpha01-helipad-aerial.jpg", "Aerial view of the finished Alpha01 helipad", 812, 744, ""),
+               ("alpha01-helipad-model.jpg", "Structural model of the helipad deck, piles and access jetty", 485, 368, "model")],
+         video=None, service=("structural-design.html", "Structural design")),
+]
+
+
+def nb(text):
+    """Escape, and keep a number and its unit on the same line."""
+    return re.sub(r"(\d) (mm|m|kN|kN/m\u00b2|N/mm\u00b2)(?=[\s,.;:)]|$)", "\\1&nbsp;\\2", escape(text))
+
+
+def resolve_cases():
+    """Fill showcase-based cases with the text and pictures held in SHOWCASES."""
+    by_slug = {c["slug"]: c for c in SHOWCASES}
+    out = []
+    for c in CASES:
+        c = dict(c)
+        if "slug" in c:
+            sc = by_slug[c["slug"]]
+            for k in ("name", "place", "year", "sector", "scope", "imgs"):
+                c.setdefault(k, sc[k])
+            last = "What we found" if c["slug"] == "collapsed-telecom-tower" else "How we solved it"
+            c["sections"] = [("The structure", sc["structure"]), ("The challenge", sc["challenge"]), (last, sc["solution"])]
+        out.append(c)
+    return out
+
+
+CASE_BY_SLUG = {c["slug"]: c["path"] for c in CASES if "slug" in c}
+
+
+def case_jsonld(c):
+    url = SITE + "/" + c["path"]
+    org = {"@id": SITE + "/#organization"}
+    graph = [
+        {"@type": "Article", "@id": url + "#article", "headline": c["name"], "description": c["desc"], "url": url,
+         "mainEntityOfPage": url, "image": [f"{SITE}/assets/img/{i[0]}" for i in c["imgs"]],
+         "author": org, "publisher": org, "inLanguage": "en-NG",
+         "about": {"@type": "Service", "name": c["service"][1], "url": SITE + "/" + c["service"][0], "provider": org}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Projects", "item": SITE + "/projects.html"},
+            {"@type": "ListItem", "position": 3, "name": c["name"], "item": url}]},
+    ]
+    v = c["video"]
+    if v and v[0] == "youtube":
+        graph.append({"@type": "VideoObject", "name": c["name"], "description": c["desc"],
+                      "thumbnailUrl": [f"{SITE}/assets/img/{c['imgs'][0][0]}"], "uploadDate": v[2],
+                      "duration": f"PT{v[3] // 60}M{v[3] % 60}S", "embedUrl": f"https://www.youtube-nocookie.com/embed/{v[1]}",
+                      "publisher": org})
+    data = {"@context": "https://schema.org", "@graph": graph}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
+def case_fig(img, eager=False):
+    f, alt, w, h, kind = img
+    m = ' class="model"' if kind == "model" else ""
+    lazy = "" if eager else ' loading="lazy"'
+    return f'<figure class="case-fig"><img{m} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}"{lazy}><figcaption>{escape(alt)}</figcaption></figure>'
+
+
+def case_video(c):
+    v = c["video"]
+    if not v:
+        return ""
+    if v[0] == "youtube":
+        f = c["imgs"][0]
+        mins = f"{v[3] // 60}:{v[3] % 60:02d}"
+        return f"""<section class="band on-dark grid-bg">
+  <div class="wrap case-video">
+    <div><h2>Watch the project video</h2><p>The structure, the problem and how it was solved, in {mins}. The video plays from YouTube when you press play.</p>
+      <p><a href="https://www.youtube.com/watch?v={v[1]}">Open it on YouTube</a></p></div>
+    <button class="vid" type="button" data-yt="{v[1]}" data-title="{escape(c['name'])}" aria-label="Play the project video: {escape(c['name'])}"><img src="assets/img/{f[0]}" alt="" width="{f[2]}" height="{f[3]}" loading="lazy"><span class="play" aria-hidden="true"></span></button>
+  </div>
+</section>
+"""
+    return f"""<section class="band tight case-watch">
+  <div class="wrap"><a class="btn ghost" href="https://www.instagram.com/cnp_engineering_services/{v[1]}/">{escape(v[2])}</a></div>
+</section>
+"""
+
+
+def case_page(c, cases):
+    i = cases.index(c)
+    nxt = [cases[(i + k) % len(cases)] for k in (1, 2, 3)]
+    rel = "\n".join(
+        f'<a class="rel" href="{o["path"]}"><img{" class=\"model\"" if o["imgs"][0][4] == "model" else ""} src="assets/img/{o["imgs"][0][0]}" alt="" width="{o["imgs"][0][2]}" height="{o["imgs"][0][3]}" loading="lazy"><span class="t">{escape(o["name"])}</span><span class="s">{escape(o["scope"])}, {escape(o["place"])}</span></a>'
+        for o in nxt)
+    cells = [("Location", c["place"]), ("Sector", c["sector"]), ("CNP's role", c["role"])]
+    if c["year"]:
+        cells.append(("Date", c["year"]))
+    facts = ""
+    if c["facts"]:
+        facts = '<div class="facts">' + "".join(f'<div><span class="n">{escape(n)}</span><span class="l">{escape(l)}</span></div>' for n, l in c["facts"]) + "</div>"
+    secs = "\n".join(f"<h2>{escape(h)}</h2>\n<p>{nb(t)}</p>" for h, t in c["sections"])
+    gallery = "\n".join(case_fig(x) for x in c["imgs"][1:])
+    # short pages: remaining pictures go in a row under the text
+    short = not c["facts"]
+    row = f'<div class="case-row">{gallery}</div>' if short else ""
+    if short:
+        gallery = ""
+    href, label = c["service"]
+    body = f"""<section class="page-head case-head">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="projects.html">Projects</a> / <span aria-current="page">{escape(c['name'])}</span></nav>
+    <h1>{escape(c['name'])}</h1>
+    <p>{escape(c['lede'])}</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    {tb(cells, wide=c['scope'], cols=len(cells), wide_label="Scope")}
+    {facts}
+    <div class="case-grid">
+      <div class="case-copy">
+{secs}
+<p><a class="more" href="{href}">{escape(label)} at CNP</a></p>
+      </div>
+      <div class="case-media">
+{case_fig(c['imgs'][0], eager=True)}
+{gallery}
+      </div>
+    </div>
+    {row}
+  </div>
+</section>
+
+{case_video(c)}
+<section class="band mist">
+  <div class="wrap">
+    <div class="section-head"><h2>More projects</h2><a class="btn ghost" href="projects.html">All projects</a></div>
+    <div class="related">
+{rel}
+    </div>
+  </div>
+</section>
+
+{CTA}"""
+    (OUT / c["path"]).write_text(
+        head(c["title"], c["desc"], c["path"], extra=case_jsonld(c), image=c["imgs"][0][0], og="article") + header("projects.html") + body + footer(), encoding="utf-8")
+
+
 # --------------------------------------------------------------- templates
+def asset_v(rel):
+    """Version tag so browsers fetch css/js again when the file changes."""
+    return rel + "?v=" + md5((OUT / rel).read_bytes()).hexdigest()[:8]
+
+
 FONTS = '<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>'
 
 
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", image="alpha01-helipad-pour.jpg", og="website"):
     url = SITE + "/" + ("" if path == "index.html" else path)
     return f"""<!doctype html>
 <html lang="en-NG">
@@ -345,16 +605,16 @@ def head(title, desc, path, extra=""):
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og}">
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/assets/img/alpha01-helipad-pour.jpg">
+<meta property="og:image" content="{SITE}/assets/img/{image}">
 <meta name="theme-color" content="#1e4f50">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32.png">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 {FONTS}
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="{asset_v('assets/css/site.css')}">
 {org_jsonld()}{extra}
 </head>
 <body>
@@ -414,7 +674,7 @@ def footer():
   </div>
 </footer>
 <a class="wa" href="{WHATSAPP}" aria-label="Chat with CNP on WhatsApp">WhatsApp us</a>
-<script src="assets/js/site.js" defer></script>
+<script src="{asset_v('assets/js/site.js')}" defer></script>
 </body>
 </html>
 """
@@ -424,18 +684,23 @@ def page(path, title, desc, body):
     (OUT / path).write_text(head(title, desc, path) + header(path) + body + footer(), encoding="utf-8")
 
 
-def tb(cells, wide=None, cols=None):
+def tb(cells, wide=None, cols=None, wide_label="Project"):
     style = f' style="--cols:{cols}"' if cols else ""
-    w = f'<div class="wide"><span class="k">Project</span><span class="v">{escape(wide)}</span></div>' if wide else ""
+    w = f'<div class="wide"><span class="k">{escape(wide_label)}</span><span class="v">{escape(wide)}</span></div>' if wide else ""
     inner = "".join(f'<div><span class="k">{escape(k)}</span><span class="v">{escape(v)}</span></div>' for k, v in cells)
     return f'<div class="tb"{style}>{w}{inner}</div>'
 
 
 def project_card(p):
     cls = "img model" if p.get("kind") == "model" else "img"
+    pic = f'<img src="assets/img/{p["img"]}" alt="{escape(p["alt"])}" loading="lazy">'
+    link = ""
+    if p.get("page"):
+        pic = f'<a href="{p["page"]}" tabindex="-1" aria-hidden="true">{pic}</a>'
+        link = f'<a class="more case-link" href="{p["page"]}">Read about {escape(p["name"])}</a>'
     return f"""<figure class="project">
-  <div class="{cls}"><img src="assets/img/{p['img']}" alt="{escape(p['alt'])}" loading="lazy"></div>
-  <figcaption>{tb([("Location", p['place']), ("Sector", p['sector']), ("Scope", p['scope'])], wide=p['name'])}</figcaption>
+  <div class="{cls}">{pic}</div>
+  <figcaption>{tb([("Location", p['place']), ("Sector", p['sector']), ("Scope", p['scope'])], wide=p['name'])}{link}</figcaption>
 </figure>"""
 
 
@@ -447,21 +712,17 @@ def survey_row(s):
 
 
 def showcase_row(c):
-    imgs = "".join(
-        f'<img{" class=\"model\"" if kind == "model" else ""} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy">'
-        for f, alt, w, h, kind in c["imgs"])
+    f, alt, w, h, kind = c["imgs"][0]
     where = " | ".join(x for x in (c["place"], c["sector"], c["year"]) if x)
+    page = CASE_BY_SLUG[c["slug"]]
     return f"""<article class="showcase" id="{c['slug']}">
-  <div class="media">{imgs}</div>
+  <div class="media"><img{' class="model"' if kind == "model" else ""} src="assets/img/{f}" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy"></div>
   <div class="copy">
-    <h3>{escape(c['name'])}</h3>
+    <h3><a href="{page}">{escape(c['name'])}</a></h3>
     <div class="where">{escape(where)}</div>
     <p class="scope">{escape(c['scope'])}</p>
-    <dl>
-      <dt>The structure</dt><dd>{escape(c['structure'])}</dd>
-      <dt>The challenge</dt><dd>{escape(c['challenge'])}</dd>
-      <dt>How we solved it</dt><dd>{escape(c['solution'])}</dd>
-    </dl>
+    <dl><dt>The challenge</dt><dd>{escape(c['challenge'])}</dd></dl>
+    <p class="case-more"><a class="more" href="{page}">{"Read what we found" if c['slug'] == "collapsed-telecom-tower" else "Read how we solved it"}</a></p>
   </div>
 </article>"""
 
@@ -635,7 +896,7 @@ def build():
 
 <section class="band">
   <div class="wrap">
-    <div class="section-head"><div><h2>Problems we have solved</h2><p>The structure, the challenge and how we resolved it, from the project showcases we share each week.</p></div></div>
+    <div class="section-head"><div><h2>Problems we have solved</h2><p>From the project showcases we share each week. Open one for the structure, the challenge and how we resolved it.</p></div></div>
     <div class="showcases">
 {shows}
     </div>
@@ -674,7 +935,7 @@ def build():
       </div>
     </div>
     <div class="feature-copy">
-      <p>End-to-end delivery of a helipad and jetty on the Lagos lagoon, from structural modelling to on-water concrete casting and final finishing.</p>
+      <p>End-to-end delivery of a helipad and jetty on the Lagos lagoon, from structural modelling to on-water concrete casting and final finishing. <a class="more" href="project-alpha01-helipad.html">See the Alpha01 project</a></p>
       <p>We also designed and built a residential development beside the water at Waterfront Estate, Magodo-Isheri, Lagos.</p>
     </div>
   </div>
@@ -766,6 +1027,11 @@ def build():
     for sp in SERVICE_PAGES:
         service_page(sp)
 
+    # ----------------------------------------------------- case studies
+    cases = resolve_cases()
+    for c in cases:
+        case_page(c, cases)
+
     # -------------------------------------------------------------- 404
     page("404.html", "Page not found | CNP Engineering Services", "The page you asked for is not on this site.",
          """<section class="page-head">
@@ -777,7 +1043,7 @@ def build():
 </section>""")
 
     # ----------------------------------------------------- sitemap/robots
-    urls = "".join(f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>" for p in ["index.html", "services.html"] + [sp["path"] for sp in SERVICE_PAGES] + ["projects.html", "about.html", "contact.html"])
+    urls = "".join(f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>" for p in ["index.html", "services.html"] + [sp["path"] for sp in SERVICE_PAGES] + ["projects.html"] + [c["path"] for c in CASES] + ["about.html", "contact.html"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
     print("Built", sorted(p.name for p in OUT.glob("*.*")))
