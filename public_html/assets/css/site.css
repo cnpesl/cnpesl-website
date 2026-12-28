@@ -329,3 +329,29 @@ h4 { font-size: 1.1rem; font-stretch: 100%; font-weight: 600; }
 .vid:hover .play { background: var(--teal); }
 @media (max-width: 860px) { .case-grid, .case-video { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .case-row { grid-template-columns: 1fr; } .case-row .case-fig img, .case-row .case-fig img.model { height: auto; } }
+
+/* Enquiry form */
+.enquiry { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+.enquiry-intro h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.enquiry-intro .small { font-size: 0.95rem; color: var(--ink-soft); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; background: var(--white); border: 1.5px solid var(--ink); padding: clamp(18px, 3vw, 32px); }
+.form .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form .wide { grid-column: 1 / -1; }
+.form label { font-family: var(--head); font-weight: 600; font-size: 0.85rem; color: var(--ink); }
+.form label span { color: var(--teal-deep); }
+.form input, .form select, .form textarea {
+  font: inherit; font-size: 1rem; line-height: 1.4; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--ink-soft); border-radius: 0; padding: 11px 12px; width: 100%;
+}
+.form textarea { resize: vertical; min-height: 150px; }
+.form input:focus, .form select:focus, .form textarea:focus { outline: 3px solid var(--teal); outline-offset: 0; border-color: var(--teal-deep); }
+.form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-foot { flex-direction: row !important; align-items: center; flex-wrap: wrap; gap: 16px !important; }
+.form-foot .btn { cursor: pointer; }
+.form-foot .btn:disabled { opacity: 0.6; cursor: wait; }
+.form-status { margin: 0; font-family: var(--head); font-size: 0.95rem; }
+.form-status.ok { color: var(--teal-deep); font-weight: 600; }
+.form-status.err { color: #a12a1f; font-weight: 600; }
+@media (max-width: 860px) { .enquiry { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .form { grid-template-columns: 1fr; } }
+#enquiry { scroll-margin-top: 76px; }

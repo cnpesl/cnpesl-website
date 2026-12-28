@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32.png">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=7859db07">
+<link rel="stylesheet" href="assets/css/site.css?v=b769ee34">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"https://cnpesl.com/#organization","name":"CNP Engineering Services Ltd","alternateName":"CNP Engineering Services","url":"https://cnpesl.com/","logo":{"@type":"ImageObject","url":"https://cnpesl.com/assets/img/cnp-logo.png","width":760,"height":268},"image":"https://cnpesl.com/assets/img/alpha01-helipad-pour.jpg","description":"Lagos engineering practice offering structural design, structural integrity and forensic assessment, non-destructive testing and construction supervision across Nigeria, with a Lagos State licensed NDT laboratory.","telephone":"+234 806 909 4133","email":"office@cnpesl.com","address":{"@type":"PostalAddress","streetAddress":"13 Tangayika Crescent, Crown Estate","addressLocality":"Lekki","addressRegion":"Lagos","addressCountry":"NG"},"areaServed":{"@type":"Country","name":"Nigeria"},"sameAs":["https://www.linkedin.com/company/cnp-engineering-services/","https://www.instagram.com/cnp_engineering_services/","https://www.youtube.com/@cnpmedia9969"],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","telephone":"+234 806 909 4133","email":"office@cnpesl.com","areaServed":"NG","availableLanguage":"English"},"knowsAbout":["Structural design","Structural integrity and forensic assessment","Non-destructive testing (NDT)","Project management and construction supervision","Civil infrastructure design"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Engineering services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Structural design","description":"Analysis and design of reinforced concrete and steel structures to BS 8110, Eurocode and BS 5950, with calculations and construction drawings.","provider":{"@id":"https://cnpesl.com/#organization"},"areaServed":{"@type":"Country","name":"Nigeria"}}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Structural integrity and forensic assessment","description":"Condition surveys and integrity assessments of existing, fire-damaged, ageing and failed structures, with repair and strengthening recommendations.","provider":{"@id":"https://cnpesl.com/#organization"},"areaServed":{"@type":"Country","name":"Nigeria"}}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Non-destructive testing (NDT)","description":"Rebound hammer, ultrasonic pulse velocity, cover and rebar scanning, crack and thickness testing from a Lagos State licensed NDT laboratory.","provider":{"@id":"https://cnpesl.com/#organization"},"areaServed":{"@type":"Country","name":"Nigeria"}}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Project management and construction supervision","description":"Supervision of structural works on site so that what is built matches the design.","provider":{"@id":"https://cnpesl.com/#organization"},"areaServed":{"@type":"Country","name":"Nigeria"}}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Civil infrastructure design","description":"Design of roads, drainage, bridges, culverts and intersections.","provider":{"@id":"https://cnpesl.com/#organization"},"areaServed":{"@type":"Country","name":"Nigeria"}}}]}},{"@type":"WebSite","@id":"https://cnpesl.com/#website","url":"https://cnpesl.com/","name":"CNP Engineering Services","publisher":{"@id":"https://cnpesl.com/#organization"},"inLanguage":"en-NG"}]}</script>
 </head>
 <body>
@@ -50,6 +50,27 @@
       </div>
     </div>
     <iframe class="map" title="Map showing the CNP office at Crown Estate, Lekki" src="https://www.google.com/maps?q=13+Tangayika+Crescent,+Crown+Estate,+Lekki,+Lagos,+Nigeria&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+</section>
+
+<section class="band mist" id="enquiry">
+  <div class="wrap enquiry">
+    <div class="enquiry-intro">
+      <h2>Send us an enquiry</h2>
+      <p>Tell us about your project or the building you are concerned about. The message comes straight to our office and an engineer will reply.</p>
+      <p class="small">We use these details only to reply to your enquiry.</p>
+    </div>
+    <form class="form" action="enquiry.php" method="post">
+      <div class="field"><label for="f-name">Name <span aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required></div>
+      <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" type="text" autocomplete="organization" maxlength="150"></div>
+      <div class="field"><label for="f-email">Email <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+      <div class="field wide"><label for="f-service">Service</label><select id="f-service" name="service"><option value="">Choose a service</option><option value="structural-design">Structural design</option><option value="structural-integrity-assessment">Structural integrity and forensic assessment</option><option value="ndt-testing">Non-destructive testing (NDT)</option><option value="construction-supervision">Project management and construction supervision</option><option value="other">Something else</option></select></div>
+      <div class="field wide"><label for="f-message">Message <span aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="6" minlength="10" maxlength="5000" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this field empty</label><input id="f-hp" name="hp_field" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="elapsed" value="">
+      <div class="field wide form-foot"><button class="btn" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></div>
+    </form>
   </div>
 </section></main>
 <footer class="site-foot">
@@ -87,6 +108,6 @@
   </div>
 </footer>
 <a class="wa" href="https://wa.me/2348069094133" aria-label="Chat with CNP on WhatsApp">WhatsApp us</a>
-<script src="assets/js/site.js?v=4cf32188" defer></script>
+<script src="assets/js/site.js?v=c76a3783" defer></script>
 </body>
 </html>

@@ -338,7 +338,7 @@ def service_page(sp):
   </div>
 </section>
 
-{CTA}"""
+{CTA.replace('href="contact.html#enquiry"', f'href="contact.html?service={sp["path"][:-5]}#enquiry"')}"""
     (OUT / sp["path"]).write_text(head(sp["title"], sp["desc"], sp["path"], extra=service_jsonld(sp)) + header("services.html") + body + footer(), encoding="utf-8")
 
 # ------------------------------------------------------------ case studies
@@ -760,6 +760,33 @@ NDT_BAND = """<section class="band on-dark grid-bg" id="ndt">
 </section>
 """
 
+# ---------------------------------------------------------- enquiry form
+# Posts to public_html/enquiry.php, which emails office@cnpesl.com.
+# "hp_field" is a honeypot: hidden from people, filled in by spam bots.
+def enquiry_form():
+    opts = "".join(f'<option value="{sp["path"][:-5]}">{escape(sp["short"])}</option>' for sp in SERVICE_PAGES)
+    return f"""<section class="band mist" id="enquiry">
+  <div class="wrap enquiry">
+    <div class="enquiry-intro">
+      <h2>Send us an enquiry</h2>
+      <p>Tell us about your project or the building you are concerned about. The message comes straight to our office and an engineer will reply.</p>
+      <p class="small">We use these details only to reply to your enquiry.</p>
+    </div>
+    <form class="form" action="enquiry.php" method="post">
+      <div class="field"><label for="f-name">Name <span aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required></div>
+      <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" type="text" autocomplete="organization" maxlength="150"></div>
+      <div class="field"><label for="f-email">Email <span aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+      <div class="field wide"><label for="f-service">Service</label><select id="f-service" name="service"><option value="">Choose a service</option>{opts}<option value="other">Something else</option></select></div>
+      <div class="field wide"><label for="f-message">Message <span aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="6" minlength="10" maxlength="5000" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this field empty</label><input id="f-hp" name="hp_field" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="elapsed" value="">
+      <div class="field wide form-foot"><button class="btn" type="submit">Send enquiry</button><p class="form-status" role="status" aria-live="polite"></p></div>
+    </form>
+  </div>
+</section>"""
+
+
 CTA = f"""<section class="band on-dark cta">
   <div class="wrap">
     <h2>Planning a build, or worried about one?</h2>
@@ -767,7 +794,7 @@ CTA = f"""<section class="band on-dark cta">
     <div class="actions">
       <a class="btn" href="tel:{PHONE_LINK}">Call {PHONE}</a>
       <a class="btn ghost" href="{WHATSAPP}">Message us on WhatsApp</a>
-      <a class="btn ghost" href="mailto:{EMAIL}">Email {EMAIL}</a>
+      <a class="btn ghost" href="contact.html#enquiry">Send an enquiry</a>
     </div>
   </div>
 </section>
@@ -1021,7 +1048,22 @@ def build():
     </div>
     <iframe class="map" title="Map showing the CNP office at Crown Estate, Lekki" src="{MAP_EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
-</section>""")
+</section>
+
+{enquiry_form()}""")
+
+    # thank-you page after a form is sent without JavaScript (not indexed)
+    (OUT / "enquiry-sent.html").write_text(
+        head("Enquiry sent | CNP Engineering Services", "Thank you for your enquiry.", "enquiry-sent.html", extra='\n<meta name="robots" content="noindex">')
+        + header("contact.html")
+        + f"""<section class="page-head">
+  <div class="wrap">
+    <h1>Thank you</h1>
+    <p>Your enquiry has reached our office. An engineer will reply by email or phone. For anything urgent, call {PHONE}.</p>
+    <div class="actions"><a class="btn" href="projects.html">See our projects</a><a class="btn ghost" href="index.html">Back to the home page</a></div>
+  </div>
+</section>"""
+        + footer(), encoding="utf-8")
 
     # ---------------------------------------------------- service pages
     for sp in SERVICE_PAGES:
@@ -1045,7 +1087,7 @@ def build():
     # ----------------------------------------------------- sitemap/robots
     urls = "".join(f"<url><loc>{SITE}/{'' if p == 'index.html' else p}</loc></url>" for p in ["index.html", "services.html"] + [sp["path"] for sp in SERVICE_PAGES] + ["projects.html"] + [c["path"] for c in CASES] + ["about.html", "contact.html"])
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /enquiry.php\nSitemap: {SITE}/sitemap.xml\n")
     print("Built", sorted(p.name for p in OUT.glob("*.*")))
 
 

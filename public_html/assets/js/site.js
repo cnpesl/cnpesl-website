@@ -28,3 +28,45 @@
     f.focus();
   });
 })();
+
+// Enquiry form: send without leaving the page, keep what was typed if it fails
+(function () {
+  var form = document.querySelector('form.form');
+  if (!form) return;
+  var status = form.querySelector('.form-status');
+  var button = form.querySelector('button[type="submit"]');
+  var started = Date.now();
+  var fail = 'Sorry, your enquiry could not be sent. Please email office@cnpesl.com or call +234 806 909 4133.';
+  var msgs = {
+    invalid: 'Please check your name, email address and message, then try again.',
+    limit: 'We have received several messages from you in the last hour. Please email office@cnpesl.com or call +234 806 909 4133.',
+    failed: fail
+  };
+  var q = new URLSearchParams(location.search);
+  var svc = q.get('service');
+  var sel = form.querySelector('select[name="service"]');
+  if (svc && sel && sel.querySelector('option[value="' + svc.replace(/[^a-z-]/g, '') + '"]')) sel.value = svc;
+  if (q.get('enquiry') && msgs[q.get('enquiry')]) { status.textContent = msgs[q.get('enquiry')]; status.className = 'form-status err'; }
+
+  function say(text, cls) { status.textContent = text; status.className = 'form-status ' + cls; }
+
+  form.addEventListener('submit', function (e) {
+    form.elements.elapsed.value = String(Date.now() - started);
+    if (!window.fetch || !window.FormData) return;
+    e.preventDefault();
+    button.disabled = true;
+    say('Sending...', '');
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, code: 'failed' }; }); })
+      .then(function (d) {
+        if (d.ok) {
+          form.reset();
+          say('Thank you. Your enquiry has reached our office and an engineer will reply.', 'ok');
+        } else {
+          say(msgs[d.code] || fail, 'err');
+        }
+      })
+      .catch(function () { say(fail, 'err'); })
+      .then(function () { button.disabled = false; });
+  });
+})();
